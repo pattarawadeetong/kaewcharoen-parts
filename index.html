@@ -34,7 +34,7 @@ a{color:inherit}
 .lowt td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .lowt a{text-decoration:none;font-weight:500}
 @media(max-width:640px){.lowt .hm{display:none}}
-.brand input{color:var(--ink)}@media(max-width:640px){header .who{display:none}header .wrap{flex-wrap:wrap;padding-block:8px}header .brand{flex:1 0 100%}}.chip{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;text-align:center}
+.brand input{color:var(--ink)}@media(max-width:640px){header .who{display:none}header .wrap{flex-wrap:wrap;padding-block:8px}header .brand{flex:1 0 100%}}.panel{scroll-margin-top:120px}.qty{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;margin:6px 0}.qty input{width:72px;min-height:48px;text-align:center;font-size:20px;font-weight:600;border-radius:12px;border:1px solid var(--line);background:var(--bg)}.qty .btn{min-height:48px;padding-inline:18px;font-size:16px}.add1{border-color:var(--ink)}.catnote{border:1px solid var(--ac2);border-radius:14px;padding:12px 14px;margin-bottom:14px}.chip{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:12px;text-align:center}
 .who{font-size:12px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -530,17 +530,6 @@ function home(){
  const f=$('#addF');if(f)f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim(),hp=+f.hp.value||0;let id=n.toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,20)||'m'+Date.now();while(S.models.some(m=>m.id===id))id+='x';S.models.push(newModel(id,n,hp,f.k.value,''));mark();home();snaps()};
  search();
 }
-function search(){
- const q=$('#q').value.trim().toLowerCase(),r=$('#res');
- if(!q){r.innerHTML='';return}
- const out=[];
- S.models.forEach(m=>PARTS.forEach(p=>{const v=m.parts[p.id];
-  if(p.id!=='other'&&[p.th,v.code,v.oem,v.size,v.loc].join(' ').toLowerCase().includes(q))out.push({m,v,h:`m-${m.id}-${p.id}`,n:p.th});
-  ownSubs(m,p.id).forEach(([sid,th])=>{const s=v.subs[sid];if([th,s.size,s.code,s.oem,s.loc].join(' ').toLowerCase().includes(q))out.push({m,v:s,h:`m-${m.id}-${p.id}-${sid}`,n:th})})}));
- r.innerHTML=out.slice(0,8).map(o=>`<button data-go="${esc(o.h)}"><span>${esc(o.n)} <span class="mut">· ${esc(o.m.name)}</span></span><span>${o.v.loc?`<span class="mut small">${esc(o.v.loc)}</span> · `:''}</span></button>`).join('')
-  +(CAT?CAT.filter(c=>(c.n+' '+c.p).toLowerCase().includes(q)).slice(0,10).map(c=>{const o=S.models.find(x=>c.m.includes(UP(x)));return `<button data-go="${o?'m-'+esc(o.id)+(c.k?'-'+esc(c.k.replace('.','-')):''):''}"><span>${esc(c.n)}<br><span class="mut small">${esc(c.m.join(', '))}</span></span><span>${esc(c.p)}</span></button>`}).join(''):'');
- if(!r.innerHTML)r.innerHTML='<div class="mut small">ไม่พบ</div>';
-}
 function model(id,pid,sid){
  const m=S.models.find(x=>x.id===id);if(!m){location.hash='';return}
  cur=m.id;const p=PARTS.find(x=>x.id===pid)||null;selP=p&&p.id;
@@ -573,7 +562,7 @@ function panel(m,p){
  const el=$('#panel');
  if(!p){el.innerHTML=`<h2>เลือกชิ้นส่วน</h2><p class="mut small" style="margin:6px 0 0">แตะจุดบนโมเดล หรือรายการด้านล่าง</p>`;pvPart=null;return}
  const v=m.parts[p.id],subs=SUBS[p.id],mine=customs(m,p.id),C=mine.find(c=>c.id===selS)||null,oth=p.id==='other',base=`m-${m.id}-${p.id}`;
- let h=`<div class="mut small">${pad(PARTS.indexOf(p)+1)}</div><h2>${esc(p.th)}</h2>${oth?'<div style="height:14px"></div>':'<div class="pv stage" id="pvSlot"></div>'}
+ let h=`${catNote()}<div class="mut small">${pad(PARTS.indexOf(p)+1)}</div><h2>${esc(p.th)}</h2>${oth?'<div style="height:14px"></div>':'<div class="pv stage" id="pvSlot"></div>'}
  <div class="subs"><button data-go="${esc(base)}" class="${selS?'':'sel'}">${oth?'รายการทั้งหมด':'ทั้งชุด'}</button>${subs.map(([sid,th],j)=>`<button data-go="${esc(base+'-'+sid)}" class="${sid===selS?'sel':''}">${String.fromCharCode(65+j)} · ${esc(th)}</button>`).join('')}${mine.map(c=>`<button data-go="${esc(base+'-'+c.id)}" class="${c.id===selS?'sel':''}">${esc(cName(c.t))}</button>`).join('')}${isOwner()?'<button id="addBtn" style="border:1px dashed var(--ac2);color:var(--ac);font-weight:600">+ เพิ่มอะไหล่</button>':''}</div>${edit&&addOpen?addForm(m,p):''}${C&&!oth?'<p class="mut small" style="margin:0 0 10px">ชิ้นนี้ยังไม่มีรูป 3D</p>':''}`;
  const it=C?C.t:selS?v.subs[selS]:v;
  const key=selS?p.id+'.'+selS:p.id;
@@ -587,7 +576,7 @@ function panel(m,p){
   const fit=(C?[C.home.id,...C.t.fit].filter(x=>x!==m.id):v.fit).map(f=>S.models.find(o=>o.id===f)).filter(Boolean);
   h+=`<div class="price">${unset(it.price)?'<span class="mut" style="font-size:18px;font-weight:500">ยังไม่ตั้งราคา</span>':baht(it.price)}</div><div class="row">${stockTag(it.stock,it.reorder)}${sellBtn(it,(C?C.home.id:m.id)+'.'+key)}${isOwner()&&pv&&profit(it)?`<span class="priv">${profit(it)}</span>`:''}</div><dl><dt>ที่เก็บ</dt><dd>${esc(it.loc)||'—'}</dd><dt>รุ่นอะไหล่</dt><dd>${it.chk&&it.oem?'<span class="tag warn" style="margin-inline-end:6px">ควรตรวจ</span>':''}${esc(it.oem)||(cOem?`${esc(cOem)} <span class="mut small">· แคตตาล็อก</span>`:'<span class="mut">ยังไม่ระบุ</span>')}</dd>${it.code?`<dt>รหัส</dt><dd>${esc(it.code)}</dd>`:''}${(!selS||C)&&it.size?`<dt>ขนาด</dt><dd>${esc(it.size)}</dd>`:''}${selS&&!C?(cFit.length?`<dt>ใช้กับรถ</dt><dd><div class="fit"><a href="#m-${esc(m.id)}-${p.id}-${selS}" style="border-color:var(--ink)">${esc(m.name)}</a>${mchips(cFit,p.id+'-'+selS)}</div></dd>`:''):`<dt>ใช้กับรถ</dt><dd><div class="fit"><a href="#m-${esc(m.id)}-${p.id}${C?'-'+selS:''}" style="border-color:var(--ink)">${esc(m.name)}</a>${fit.map(o=>`<a href="#m-${esc(o.id)}-${p.id}${C?'-'+selS:''}">${esc(o.name)}</a>`).join('')}${fit.length?'':'<span class="mut small" style="align-self:center">รุ่นอื่นยังไม่ระบุ</span>'}</div></dd>`}${it.note?`<dt>หมายเหตุ</dt><dd>${esc(it.note)}</dd>`:''}</dl>${(selS?cK:cP).length?`<div class="catlist"><h3>จากแคตตาล็อก</h3>${(selS?cK:cP).map(c=>crow(c,c.k?c.k.replace('.','-'):'')).join('')}</div>`:''}`;
  }
- el.innerHTML=h;bindAdd(m,p);
+ el.innerHTML=h;bindAdd(m,p);bindCat(m);
  if(C&&edit){
   el.querySelectorAll('[data-cfit]').forEach(cb=>cb.onchange=()=>{const id=cb.dataset.cfit;C.t.fit=C.t.fit.filter(x=>x!==id);if(cb.checked)C.t.fit.push(id);mark();if(id===m.id&&!cb.checked)location.hash=`m-${C.home.id}-${p.id}-${C.id}`});
   let sure=false;const d=$('#delP');d.onclick=()=>{if(!sure){sure=true;d.classList.add('arm');d.textContent='ยืนยันลบ (ลบจากทุกรุ่น)';return}delete C.home.parts[p.id].subs[C.id];mark();location.hash=base};
@@ -668,7 +657,7 @@ function apply(d){
   FLD.forEach(f=>{if(!(f in r))return;let x=r[f];if(NUMF[f])x=x===''||x==null||isNaN(x)?'':+x;else x=x==null?'':String(x);if(f==='chk'){if(x&&x!=='0')t.chk=1;else delete t.chk}else t[f]=x});
   if(!sid&&'fit' in r)v.fit=String(r.fit||'').split(',').filter(Boolean)});
 }
-function errTxt(e){const c=String((e&&e.message)||e);return /out_of_stock/.test(c)?'สต็อกหมดแล้ว':/no_stock_count/.test(c)?'ยังไม่ได้นับสต็อกชิ้นนี้':/bad_pin/.test(c)?'รหัสไม่ถูกต้อง':/locked/.test(c)?'ใส่รหัสผิดหลายครั้ง รอ 10 นาที':/no_pin_set/.test(c)?'เจ้าของร้านยังไม่ได้ตั้งรหัส (OWNER_PIN)':/not_owner/.test(c)?'บัญชีนี้แก้ไขไม่ได้':/no_api_url/.test(c)?'ยังไม่ได้ใส่ API_URL ใน config.js':/network/.test(c)?'ต่ออินเทอร์เน็ตไม่ได้ หรือ API_URL ผิด':'เชื่อมต่อไม่ได้ ลองใหม่'}
+function errTxt(e){const c=String((e&&e.message)||e);return /old_server/.test(c)?'ต้องอัปเดต Code.gs ใน Google ก่อน':/no_item/.test(c)?'ไม่พบชิ้นนี้ในชีต':/bad_qty/.test(c)?'จำนวนไม่ถูกต้อง':/out_of_stock/.test(c)?'สต็อกไม่พอ':/no_stock_count/.test(c)?'ยังไม่ได้นับสต็อกชิ้นนี้':/bad_pin/.test(c)?'รหัสไม่ถูกต้อง':/locked/.test(c)?'ใส่รหัสผิดหลายครั้ง รอ 10 นาที':/no_pin_set/.test(c)?'เจ้าของร้านยังไม่ได้ตั้งรหัส (OWNER_PIN)':/not_owner/.test(c)?'บัญชีนี้แก้ไขไม่ได้':/no_api_url/.test(c)?'ยังไม่ได้ใส่ API_URL ใน config.js':/network/.test(c)?'ต่ออินเทอร์เน็ตไม่ได้ หรือ API_URL ผิด':'เชื่อมต่อไม่ได้ ลองใหม่'}
 async function loadAll(first){
  const d=await API('load',PIN);
  ROLE=d.role;
@@ -733,7 +722,7 @@ async function start(){
  try{PIN=localStorage.getItem('tp-pin')||''}catch{}
  if(window.MOCK_NOTE)$('#loginMsg').textContent=MOCK_NOTE;
  /* pick up changes made on other phones */
- setInterval(async()=>{if(!ROLE||dirty||edit||busy||document.hidden)return;try{if(await loadAll(false))route()}catch{}},60000);
+ setInterval(async()=>{if(!ROLE||dirty||edit||busy||moving||document.hidden)return;try{if(await loadAll(false))route()}catch{}},60000);
  if(!PIN){askPin(window.MOCK_NOTE||'');return}
  try{await loadAll(true);showRole();route();setTimeout(snaps,60)}catch(e){ROLE=null;askPin(errTxt(e))}
 }
@@ -741,22 +730,76 @@ addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='
 
 /* ---------- sell one at the counter (staff + owner) ---------- */
 const itemOf=key=>{const [mid,pid,sid]=key.split('.');const m=S.models.find(x=>x.id===mid);const v=m&&m.parts[pid];return v&&(sid?v.subs[sid]:v)};
-const sellBtn=(t,key)=>ROLE&&!edit&&!unset(t.stock)?`<button class="btn sell" data-sell="${esc(key)}" ${+t.stock<=0?'disabled':''}>ขาย −1</button>`:'';
-let undoT=null;
-async function doSell(key,qty,btn){
- const t=itemOf(key);if(!t)return;if(btn)btn.disabled=true;
- $('#save').hidden=false;$('#saveBtn').hidden=true;$('#saveMsg').textContent=qty>0?'กำลังบันทึกการขาย…':'กำลังยกเลิก…';
+/* stock buttons on the part page, for owner and staff */
+const sellBtn=(t,key)=>{
+ if(!ROLE||edit||FC)return '';
+ const inp=`<input type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="จำนวน" ${unset(t.stock)?'placeholder="0"':'value="1"'}>`;
+ return unset(t.stock)?`<div class="qty" data-qk="${esc(key)}">${inp}<button class="btn pri" data-mv="in">ใส่จำนวนที่มี</button></div>`
+  :`<div class="qty" data-qk="${esc(key)}"><button class="btn sell" data-mv="sale" ${+t.stock<=0?'disabled':''}>− ขาย</button>${inp}<button class="btn add1" data-mv="in">+ เพิ่ม</button></div>`;
+};
+let undoT=null,moving=false;
+function say(html,ms){clearTimeout(undoT);$('#save').hidden=false;$('#saveBtn').hidden=true;$('#saveMsg').innerHTML=html;if(ms)undoT=setTimeout(()=>{if(!dirty)$('#save').hidden=true},ms)}
+async function doMove(key,delta,log,undo,first){
+ const t=itemOf(key);if(!t||moving)return;moving=true;
+ document.querySelectorAll('[data-mv]').forEach(b=>b.disabled=true);
+ say('กำลังบันทึก…');
  try{
-  const r=await API('sell',PIN,key,qty);
+  let r;
+  try{r=await API('move',PIN,key,delta,log,!!first)}
+  catch(e){
+   if(!/bad_fn/.test(e.message))throw e;
+   /* Google side not updated yet: selling one still works */
+   if(log==='sale'&&Math.abs(delta)===1)r=await API('sell',PIN,key,-delta);else throw new Error('old_server');
+  }
   t.stock=r.stock;if(BASE_ROWS[key])BASE_ROWS[key].stock=r.stock;
-  route();
-  clearTimeout(undoT);
-  if(qty>0){$('#saveMsg').innerHTML=`ขายแล้ว · เหลือ ${esc(r.stock)} ชิ้น <button class="btn" id="undoSell" style="min-height:32px;margin-inline-start:8px">ยกเลิก</button>`;$('#undoSell').onclick=()=>doSell(key,-1)}
-  else $('#saveMsg').textContent=`ยกเลิกแล้ว · เหลือ ${r.stock} ชิ้น`;
-  undoT=setTimeout(()=>{if(!dirty)$('#save').hidden=true},qty>0?8000:2000);
- }catch(e){$('#saveMsg').textContent='ขายไม่สำเร็จ · '+errTxt(e);if(btn)btn.disabled=false;undoT=setTimeout(()=>{if(!dirty)$('#save').hidden=true},4000)}
+  moving=false;route();
+  const left=unset(r.stock)?'ยังไม่นับสต็อก':`เหลือ ${esc(r.stock)} ชิ้น`;
+  if(undo)say(`ยกเลิกแล้ว · ${left}`,2500);
+  else{say(`${log==='sale'?`ขาย ${-delta} ชิ้น`:`เพิ่ม ${delta} ชิ้น`} · ${left} <button class="btn" id="undoSell" style="min-height:32px;margin-inline-start:8px;color:var(--ink)">ยกเลิก</button>`,8000);
+   $('#undoSell').onclick=()=>doMove(key,-delta,log,true,r.first)}
+ }catch(e){
+  moving=false;
+  if(/network/.test(e.message)){say('สัญญาณขาดหาย กำลังเช็กจำนวนล่าสุด…');try{await loadAll(false);route();say('สัญญาณขาดหาย ดูจำนวนคงเหลือก่อนกดซ้ำ',7000)}catch{route();say('ต่ออินเทอร์เน็ตไม่ได้ เช็กจำนวนก่อนกดซ้ำ',7000)}}
+  else{route();say('ไม่สำเร็จ · '+errTxt(e),5000)}
+ }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sell]');if(b){e.preventDefault();if(dirty){$('#saveMsg').textContent='บันทึกการแก้ไขก่อน แล้วค่อยขาย';return}doSell(b.dataset.sell,1,b)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;
+ if(dirty){$('#save').hidden=false;$('#saveMsg').textContent='บันทึกการแก้ไขก่อน แล้วค่อยปรับจำนวน';return}
+ const box=b.closest('[data-qk]'),n=Number(box.querySelector('input').value),t=itemOf(box.dataset.qk),sale=b.dataset.mv==='sale';
+ if(!Number.isInteger(n)||n<1||n>999){say('ใส่จำนวนเป็นเลข 1–999',3000);return}
+ if(sale&&n>+t.stock){say(`สต็อกไม่พอ มี ${esc(t.stock)} ชิ้น`,3000);return}
+ doMove(box.dataset.qk,sale?-n:n,b.dataset.mv)});
+
+/* ---------- search: jump straight to the part page ---------- */
+let FC=null,PEND=null,JUMP=false,HITS=[];
+const catId=c=>(c.k||'other').split('.')[0];
+/* a catalog entry the owner already turned into a stock item */
+const catItem=c=>{for(const m of S.models)for(const [id,t] of Object.entries(m.parts[catId(c)].subs))if(t.custom&&t.oem===c.p&&t.name===c.n)return {m,id};return null};
+function search(){
+ const ts=$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),r=$('#res');HITS=[];
+ if(!ts.length){r.innerHTML='';return}
+ const hit=x=>{x=x.toLowerCase();return ts.every(t=>x.includes(t))};
+ S.models.forEach(m=>PARTS.forEach(p=>{const v=m.parts[p.id];
+  const add=(t,n,h,extra)=>{if(hit([n,m.name,extra||'',t.code,t.oem,t.size,t.loc].join(' ')))HITS.push({h,n,sub:m.name+(extra?', '+extra:'')+(t.loc?' · ที่เก็บ '+t.loc:''),r:stockTxt(t.stock)})};
+  if(p.id!=='other')add(v,p.th,`m-${m.id}-${p.id}`);
+  ownSubs(m,p.id).forEach(([sid,th])=>{const t=v.subs[sid];add(t,th,`m-${m.id}-${p.id}-${sid}`,t.custom?t.fit.map(f=>(S.models.find(o=>o.id===f)||{}).name).filter(Boolean).join(', '):'')});
+ }));
+ const own=HITS.length;
+ (CAT||[]).forEach(c=>{if(!hit([c.n,c.p,c.s,c.m.join(' ')].join(' '))||catItem(c))return;
+  const want=ts.map(t=>S.models.find(x=>UP(x).toLowerCase()===t&&c.m.includes(UP(x)))).find(Boolean),o=want||S.models.find(x=>c.m.includes(UP(x)));if(!o)return;
+  HITS.push({h:`m-${o.id}-${(c.k||'other').replace('.','-')}`,n:c.n,sub:c.m.join(', ')+' · จากแคตตาล็อก',r:c.p,c})});
+ const A=HITS.slice(0,own).slice(0,10),C=HITS.slice(own).slice(0,10),more=HITS.length-A.length-C.length;
+ HITS=[...A,...C];
+ r.innerHTML=HITS.map((o,i)=>`<button data-go="${esc(o.h)}" data-hit="${i}"><span>${esc(o.n)}<br><span class="mut small">${esc(o.sub)}</span></span><span class="small" style="white-space:nowrap">${esc(o.r)}</span></button>`).join('')
+  +(more>0?`<div class="mut small">มีอีก ${more} รายการ พิมพ์ชื่อรุ่นต่อท้ายเพื่อให้แคบลง</div>`:'')||'<div class="mut small">ไม่พบ</div>';
+}
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){const b=$('#res [data-hit]');if(b)b.click()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hit]');if(b){PEND=(HITS[b.dataset.hit]||{}).c||null;JUMP=true}},true);
+addEventListener('hashchange',()=>{FC=PEND;PEND=null});
+/* opened from a catalog entry: it has no stock of its own until the owner adds it */
+const catNote=()=>FC?`<div class="catnote"><strong>${esc(FC.n)}</strong><div class="small">${esc(FC.p)}${FC.s?' · '+esc(FC.s):''}</div><div class="small mut" style="margin-top:6px">รายการนี้มาจากแคตตาล็อก ยังไม่มีสต็อกของตัวเอง</div>${isOwner()?'<button class="btn pri" id="fromCat" style="margin-top:10px">+ เพิ่มเข้าสต็อก</button>':'<div class="small" style="margin-top:6px">ให้เจ้าของร้านเพิ่มเข้าสต็อกก่อน จึงปรับจำนวนได้</div>'}</div>`:'';
+function bindCat(m){const b=$('#fromCat');if(!b)return;b.onclick=()=>{const c=FC,pid=catId(c),id=newId(),t=newCustom(c.n,S.models.filter(o=>o!==m&&c.m.includes(UP(o))).map(o=>o.id));
+ t.oem=c.p;t.size=c.s||'';t.note='จากแคตตาล็อก';m.parts[pid].subs[id]=t;FC=null;mark();if(!edit)$('#editBtn').click();location.hash=`m-${m.id}-${pid}-${id}`}}
 
 /* ---------- routing, edit, save ---------- */
 function route(){
@@ -783,7 +826,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 $('#whole').onclick=()=>{location.hash='m-'+cur};
 $('#q').oninput=search;
 $('#brand').onclick=e=>{if(edit)e.preventDefault()};
-addEventListener('hashchange',()=>{const was=selP;route();if(selP&&!was&&innerWidth<860)$('#stageHost').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+addEventListener('hashchange',()=>{const was=selP;route();if(JUMP){JUMP=false;if(selP)$('#panel').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}else if(selP&&!was&&innerWidth<860)$('#stageHost').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
 pvLabel();CAT=window.__CAT||null;start();
 }
 </script>
